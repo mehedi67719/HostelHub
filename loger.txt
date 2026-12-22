@@ -166,3 +166,43 @@ Method:PATCH | URL: /api/v1/room/1 | Time:1797964690777
 Method:GET | URL: /api/v1/room/1 | Time:1797965101182
 
 Method:GET | URL: /api/v1/room/ | Time:1797965115477
+
+Method:POST | URL: //api/v1/seats | Time:1797965816790
+
+Method:POST | URL: /api/v1/seats | Time:1797965823833
+
+Method:POST | URL: /api/v1/seats | Time:1797965827524
+
+Method:POST | URL: /api/v1/seats | Time:1797965827979
+
+Method:POST | URL: /api/v1/seats | Time:1797965828211
+
+Method:POST | URL: /api/v1/seats | Time:1797965828396
+
+Method:POST | URL: /api/v1/seats | Time:1797965828579
+
+Method:POST | URL: /api/v1/seats | Time:1797965874874
+
+Method:POST | URL: /api/v1/seats | Time:1797965882721
+
+Method:POST | URL: /api/v1/seats | Time:1797965894651
+
+Method:POST | URL: /api/v1/seats | Time:1797965898794
+
+Method:POST | URL: /api/v1/seats | Time:1797965909891
+
+Method:POST | URL: /api/v1/seats | Time:1797965919531
+
+Method:POST | URL: /api/v1/seat | Time:1797965925387
+
+Method:POST | URL: /api/v1/seats | Time:1797965930747
+
+Method:GET | URL: /api/v1/seats | Time:1797965938186
+
+Method:GET | URL: /api/v1/seats/1 | Time:1797965970450
+
+Method:PATCH | URL: /api/v1/seats/1 | Time:1797965976506
+
+Method:DELETE | URL: /api/v1/seats/1 | Time:1797965988963
+
+Method:GET | URL: /api/v1/seats/ | Time:1797966004674

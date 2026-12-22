@@ -4,6 +4,7 @@ import { authRoute } from "./modules/auth/auth.route";
 import logger from "./middleware/logger";
 import { hosterRoute } from "./modules/hostel/hostel.route";
 import { roomRoute } from "./modules/room/room.route";
+import { seatRoute } from "./modules/seat/seat.router";
 
 
  const app = express();
@@ -23,6 +24,7 @@ app.use("/api/v1/users",userRoute)
 app.use("/api/v1/auth",authRoute)
 app.use("/api/v1/hostel",hosterRoute)
 app.use("/api/v1/room",roomRoute)
+app.use("/api/v1/seats",seatRoute)
 
 
 
