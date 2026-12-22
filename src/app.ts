@@ -2,7 +2,8 @@ import express, { Request, Response } from "express";
 import { userRoute } from "./modules/user/user.route";
 import { authRoute } from "./modules/auth/auth.route";
 import logger from "./middleware/logger";
-import auth from "./middleware/auth";
+import { hosterRoute } from "./modules/hostel/hostel.route";
+
 
  const app = express();
 
@@ -19,11 +20,12 @@ app.use(logger)
 
 app.use("/api/v1/users",userRoute)
 app.use("/api/v1/auth",authRoute)
+app.use("/api/v1/hostel",hosterRoute)
 
 
 
 
-app.get("/",auth, (req: Request, res: Response) => {
+app.get("/", (req: Request, res: Response) => {
   // res.send('Hello World!')
   res.status(200).json({
     success: true,
