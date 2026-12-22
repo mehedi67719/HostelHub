@@ -2,6 +2,7 @@ import { error } from "node:console";
 import { pool } from "../../db";
 import bcrypt from "bcryptjs";
 import jwt from "jsonwebtoken";
+import config from "../../config/inex";
 
 const loginUserIntoDb = async (payload: {
   email: string;
@@ -44,7 +45,7 @@ const loginUserIntoDb = async (payload: {
 
 
 
-  const accessToken = jwt.sign(jwtPayload, "dsfadsgadsgagafdsgaafdg", {
+  const accessToken = jwt.sign(jwtPayload, config.jwt_secret, {
     expiresIn: "1d",
   });
 
