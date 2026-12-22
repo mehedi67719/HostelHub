@@ -56,6 +56,40 @@ export const initDB = async () => {
   ON Hostels("managerId");
 `);
 
+    await pool.query(`
+  CREATE TABLE IF NOT EXISTS Rooms (
+    id BIGINT GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+    "hostelId" BIGINT NOT NULL REFERENCES Hostels(id) ON DELETE CASCADE,
+    "roomNumber" VARCHAR(20) NOT NULL,
+    capacity INT NOT NULL CHECK (capacity > 0),
+
+    UNIQUE ("hostelId", "roomNumber")
+);
+
+CREATE INDEX IF NOT EXISTS idx_rooms_hostel_id
+ON Rooms("hostelId");
+  `);
+
+
+  await pool.query(`
+    
+    CREATE TABLE IF NOT EXISTS Seats (
+    id BIGINT GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+    "roomId" BIGINT NOT NULL REFERENCES Rooms(id) ON DELETE CASCADE,
+    "seatNumber" VARCHAR(20) NOT NULL,
+    price NUMERIC(10, 2) NOT NULL CHECK (price >= 0),
+    status VARCHAR(20) NOT NULL DEFAULT 'Available'
+        CHECK (status IN ('Available', 'Booked', 'Maintenance')),
+
+    UNIQUE ("roomId", "seatNumber")
+);
+
+CREATE INDEX IF NOT EXISTS idx_seats_room_id
+ON Seats("roomId");
+
+CREATE INDEX IF NOT EXISTS idx_seats_status
+ON Seats(status)`)
+
     console.log("Database connected successfully");
   } catch (error) {
     console.log("Database initialization failed:", error);

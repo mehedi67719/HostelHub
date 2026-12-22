@@ -148,3 +148,21 @@ Method:GET | URL: /api/v1/hostel/4 | Time:1797963185924
 Method:GET | URL: /api/v1/hostel/3 | Time:1797963189347
 
 Method:GET | URL: /api/v1/hostel/1 | Time:1797963196531
+
+Method:GET | URL: /api/v1/room | Time:1797964218102
+
+Method:POST | URL: /api/v1/room | Time:1797964223535
+
+Method:POST | URL: /api/v1/room | Time:1797964238488
+
+Method:POST | URL: /api/v1/room | Time:1797964260063
+
+Method:POST | URL: /api/v1/room | Time:1797964266663
+
+Method:POST | URL: /api/v1/room/1 | Time:1797964682281
+
+Method:PATCH | URL: /api/v1/room/1 | Time:1797964690777
+
+Method:GET | URL: /api/v1/room/1 | Time:1797965101182
+
+Method:GET | URL: /api/v1/room/ | Time:1797965115477
