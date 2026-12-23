@@ -90,6 +90,35 @@ ON Seats("roomId");
 CREATE INDEX IF NOT EXISTS idx_seats_status
 ON Seats(status)`)
 
+
+
+await pool.query(`
+  CREATE TABLE IF NOT EXISTS Bookings (
+    id BIGINT GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+
+    "studentId" BIGINT NOT NULL REFERENCES Users(id) ON DELETE RESTRICT,
+    "seatId" BIGINT NOT NULL REFERENCES Seats(id) ON DELETE RESTRICT,
+
+    status VARCHAR(20) NOT NULL DEFAULT 'Pending'
+        CHECK (status IN ('Pending', 'Approved', 'Rejected', 'Cancelled')),
+
+    created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+    updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+
+    UNIQUE ("seatId", "studentId")
+);
+
+CREATE INDEX IF NOT EXISTS idx_bookings_student_id
+ON Bookings("studentId");
+
+CREATE INDEX IF NOT EXISTS idx_bookings_seat_id
+ON Bookings("seatId");
+
+CREATE INDEX IF NOT EXISTS idx_bookings_status
+ON Bookings(status);
+  `)
+
+
     console.log("Database connected successfully");
   } catch (error) {
     console.log("Database initialization failed:", error);

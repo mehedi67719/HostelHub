@@ -5,6 +5,9 @@ import logger from "./middleware/logger";
 import { hosterRoute } from "./modules/hostel/hostel.route";
 import { roomRoute } from "./modules/room/room.route";
 import { seatRoute } from "./modules/seat/seat.router";
+import { bookingRoute } from "./modules/booking/booking.router";
+import { applicationRoute } from "./modules/application/application.router";
+import { adminRoute } from "./modules/admin/admin.router";
 
 
  const app = express();
@@ -25,6 +28,9 @@ app.use("/api/v1/auth",authRoute)
 app.use("/api/v1/hostel",hosterRoute)
 app.use("/api/v1/room",roomRoute)
 app.use("/api/v1/seats",seatRoute)
+app.use("/api/v1/booking",bookingRoute)
+app.use("/api/v1/manager/application",applicationRoute)
+app.use("/api/v1/admin",adminRoute)
 
 
 
