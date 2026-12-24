@@ -1,5 +1,18 @@
 import { Request, Response } from "express";
+import { z } from "zod";
 import { hostelService } from "./hostel.service";
+
+const createHostelSchema = z.object({
+  name: z.string().trim().min(2, "Hostel name is required.").max(150),
+  location: z.string().trim().min(2, "Location is required.").max(255),
+  description: z.string().trim().max(2000).optional(),
+});
+
+const updateHostelSchema = z.object({
+  name: z.string().trim().min(2).max(150).optional(),
+  location: z.string().trim().min(2).max(255).optional(),
+  description: z.string().trim().max(2000).optional(),
+});
 
 const postHostel = async (req: Request, res: Response) => {
   try {
@@ -19,8 +32,16 @@ const postHostel = async (req: Request, res: Response) => {
       });
     }
 
+    const parsed = createHostelSchema.safeParse(req.body);
+    if (!parsed.success) {
+      return res.status(400).json({
+        success: false,
+        message: parsed.error.issues[0]?.message || "Invalid hostel data!",
+      });
+    }
+
     const result = await hostelService.postHostelIntoDB({
-      ...req.body,
+      ...parsed.data,
       managerId: user.id,
     });
 
@@ -67,10 +88,18 @@ const updateHostel = async (req: Request, res: Response) => {
       });
     }
 
+    const parsed = updateHostelSchema.safeParse(req.body);
+    if (!parsed.success) {
+      return res.status(400).json({
+        success: false,
+        message: parsed.error.issues[0]?.message || "Invalid hostel data!",
+      });
+    }
+
     const result = await hostelService.updateHostelIntoDB(
       hostelId,
       user.id,
-      req.body
+      parsed.data
     );
 
     if (!result) {
@@ -153,12 +182,30 @@ const deleteHostel = async (req: Request, res: Response) => {
 
 const getAllHostel = async (req: Request, res: Response) => {
   try {
-    const result = await hostelService.getAllHostelFromDB();
+    const search =
+      typeof req.query.search === "string" ? req.query.search : undefined;
+    const location =
+      typeof req.query.location === "string" ? req.query.location : undefined;
+    const sortBy =
+      typeof req.query.sortBy === "string" ? req.query.sortBy : undefined;
+    const page =
+      typeof req.query.page === "string" ? Number(req.query.page) : undefined;
+    const limit =
+      typeof req.query.limit === "string" ? Number(req.query.limit) : undefined;
+
+    const result = await hostelService.getAllHostelFromDB({
+      search,
+      location,
+      sortBy,
+      page: Number.isFinite(page) ? page : undefined,
+      limit: Number.isFinite(limit) ? limit : undefined,
+    });
 
     res.status(200).json({
       success: true,
       message: "All hostels fetched successfully!",
-      data: result,
+      data: result.rows,
+      ...(result.meta ? { meta: result.meta } : {}),
     });
 
   } catch (err: any) {

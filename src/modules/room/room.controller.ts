@@ -1,5 +1,17 @@
 import { Request, Response } from "express";
+import { z } from "zod";
 import { roomService } from "./room.service";
+
+const createRoomSchema = z.object({
+  hostelId: z.union([z.string().min(1), z.number().int().positive()]).transform(String),
+  roomNumber: z.string().trim().min(1, "Room number is required.").max(20),
+  capacity: z.coerce.number().int().positive("Capacity must be at least 1."),
+});
+
+const updateRoomSchema = z.object({
+  roomNumber: z.string().trim().min(1).max(20).optional(),
+  capacity: z.coerce.number().int().positive("Capacity must be at least 1.").optional(),
+});
 
 const postRoom = async (req: Request, res: Response) => {
   try {
@@ -19,7 +31,15 @@ const postRoom = async (req: Request, res: Response) => {
       });
     }
 
-    const result = await roomService.postRoomIntoDB(req.body, user.id);
+    const parsed = createRoomSchema.safeParse(req.body);
+    if (!parsed.success) {
+      return res.status(400).json({
+        success: false,
+        message: parsed.error.issues[0]?.message || "Invalid room data!",
+      });
+    }
+
+    const result = await roomService.postRoomIntoDB(parsed.data, user.id);
 
     if (!result) {
       return res.status(403).json({
@@ -70,10 +90,18 @@ const updateRoom = async (req: Request, res: Response) => {
       });
     }
 
+    const parsed = updateRoomSchema.safeParse(req.body);
+    if (!parsed.success) {
+      return res.status(400).json({
+        success: false,
+        message: parsed.error.issues[0]?.message || "Invalid room data!",
+      });
+    }
+
     const result = await roomService.updateRoomIntoDB(
       roomId,
       user.id,
-      req.body
+      parsed.data
     );
 
     if (!result) {

@@ -5,9 +5,9 @@ import auth from "../../middleware/auth";
 
 const router = Router();
 
-router.post("/", auth, seatController.postSeat);
+router.post("/", auth("manager"), seatController.postSeat);
 router.get("/", seatController.getAllSeat);
-router.patch("/:id", auth, seatController.updateSeat);
-router.delete("/:id", auth, seatController.deleteSeat);
+router.patch("/:id", auth("manager"), seatController.updateSeat);
+router.delete("/:id", auth("manager"), seatController.deleteSeat);
 
 export const seatRoute = router;

@@ -4,9 +4,9 @@ import auth from "../../middleware/auth";
 
 const router=Router()
 
-router.post("/",auth,bookingController.postBooking)
-router.get("/my",auth,bookingController.getMyBookings)
-router.patch("/:id/cancel",auth,bookingController.cancelBooking)
+router.post("/",auth("student"),bookingController.postBooking)
+router.get("/my",auth("student"),bookingController.getMyBookings)
+router.patch("/:id/cancel",auth("student"),bookingController.cancelBooking)
 
 
 export const bookingRoute=router;

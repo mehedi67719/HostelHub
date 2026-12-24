@@ -50,6 +50,13 @@ const blockUserIntoDB = async (id: string) => {
     [id]
   );
 
+  if (result.rows[0]) {
+    await pool.query(
+      `UPDATE RefreshTokens SET revoked = TRUE WHERE "userId" = $1`,
+      [id]
+    );
+  }
+
   return result.rows[0] || null;
 };
 
@@ -99,10 +106,27 @@ const getAdminStatsFromDB = async () => {
         WHERE status = 'Pending') AS pending_bookings,
 
        (SELECT COUNT(*) FROM Bookings
+        WHERE status = 'Paid') AS paid_bookings,
+
+       (SELECT COUNT(*) FROM Bookings
         WHERE status = 'Approved') AS approved_bookings,
 
        (SELECT COUNT(*) FROM Bookings
-        WHERE status = 'Rejected') AS rejected_bookings`
+        WHERE status = 'Completed') AS completed_bookings,
+
+       (SELECT COUNT(*) FROM Bookings
+        WHERE status = 'Cancelled') AS cancelled_bookings,
+
+       (SELECT COUNT(*) FROM Bookings
+        WHERE status = 'Rejected') AS rejected_bookings,
+
+       (SELECT COUNT(*) FROM Payments) AS total_payments,
+
+       (SELECT COUNT(*) FROM Payments
+        WHERE status = 'Succeeded') AS succeeded_payments,
+
+       (SELECT COALESCE(SUM(amount), 0) FROM Payments
+        WHERE status = 'Succeeded') AS total_revenue`
   );
 
   return result.rows[0];

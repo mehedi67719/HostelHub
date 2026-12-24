@@ -100,13 +100,17 @@ await pool.query(`
     "seatId" BIGINT NOT NULL REFERENCES Seats(id) ON DELETE RESTRICT,
 
     status VARCHAR(20) NOT NULL DEFAULT 'Pending'
-        CHECK (status IN ('Pending', 'Approved', 'Rejected', 'Cancelled')),
+        CHECK (status IN ('Pending', 'Paid', 'Approved', 'Completed', 'Rejected', 'Cancelled')),
 
     created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
     updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
 
     UNIQUE ("seatId", "studentId")
 );
+
+ALTER TABLE Bookings DROP CONSTRAINT IF EXISTS bookings_status_check;
+ALTER TABLE Bookings ADD CONSTRAINT bookings_status_check
+  CHECK (status IN ('Pending', 'Paid', 'Approved', 'Completed', 'Rejected', 'Cancelled'));
 
 CREATE INDEX IF NOT EXISTS idx_bookings_student_id
 ON Bookings("studentId");
@@ -117,6 +121,80 @@ ON Bookings("seatId");
 CREATE INDEX IF NOT EXISTS idx_bookings_status
 ON Bookings(status);
   `)
+
+    await pool.query(`
+      CREATE UNIQUE INDEX IF NOT EXISTS idx_bookings_active_seat
+      ON Bookings("seatId")
+      WHERE status IN ('Pending', 'Paid', 'Approved');
+    `);
+
+    await pool.query(`
+      CREATE TABLE IF NOT EXISTS RefreshTokens (
+        id BIGINT GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+        "userId" BIGINT NOT NULL REFERENCES Users(id) ON DELETE CASCADE,
+        token_hash VARCHAR(64) NOT NULL UNIQUE,
+        expires_at TIMESTAMPTZ NOT NULL,
+        revoked BOOLEAN NOT NULL DEFAULT FALSE,
+        created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+      );
+
+      DO $$
+      BEGIN
+        IF EXISTS (
+          SELECT 1 FROM information_schema.columns
+          WHERE table_schema = 'public'
+            AND table_name = 'refreshtokens'
+            AND column_name = 'user_id'
+        ) AND NOT EXISTS (
+          SELECT 1 FROM information_schema.columns
+          WHERE table_schema = 'public'
+            AND table_name = 'refreshtokens'
+            AND column_name = 'userId'
+        ) THEN
+          ALTER TABLE RefreshTokens RENAME COLUMN user_id TO "userId";
+        END IF;
+
+        IF NOT EXISTS (
+          SELECT 1 FROM information_schema.columns
+          WHERE table_schema = 'public'
+            AND table_name = 'refreshtokens'
+            AND column_name = 'revoked'
+        ) THEN
+          ALTER TABLE RefreshTokens ADD COLUMN revoked BOOLEAN NOT NULL DEFAULT FALSE;
+        END IF;
+      END $$;
+
+      CREATE INDEX IF NOT EXISTS idx_refresh_tokens_user_id ON RefreshTokens("userId");
+      CREATE INDEX IF NOT EXISTS idx_refresh_tokens_expires_at ON RefreshTokens(expires_at);
+    `);
+
+    await pool.query(`
+      CREATE TABLE IF NOT EXISTS Payments (
+        id BIGINT GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+        "bookingId" BIGINT NOT NULL REFERENCES Bookings(id) ON DELETE RESTRICT,
+        "studentId" BIGINT NOT NULL REFERENCES Users(id) ON DELETE RESTRICT,
+        amount NUMERIC(10, 2) NOT NULL CHECK (amount >= 0),
+        currency VARCHAR(10) NOT NULL DEFAULT 'usd',
+        status VARCHAR(20) NOT NULL DEFAULT 'Pending'
+          CHECK (status IN ('Pending', 'Succeeded', 'Failed', 'Refunded')),
+        stripe_session_id VARCHAR(255) UNIQUE,
+        stripe_payment_intent_id VARCHAR(255) UNIQUE,
+        created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+        updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+      );
+
+      CREATE INDEX IF NOT EXISTS idx_payments_booking_id ON Payments("bookingId");
+      CREATE INDEX IF NOT EXISTS idx_payments_student_id ON Payments("studentId");
+      CREATE INDEX IF NOT EXISTS idx_payments_status ON Payments(status);
+    `);
+
+    await pool.query(`
+      CREATE TABLE IF NOT EXISTS StripeWebhookEvents (
+        event_id VARCHAR(255) PRIMARY KEY,
+        event_type VARCHAR(100) NOT NULL,
+        processed_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+      );
+    `);
 
 
     console.log("Database connected successfully");

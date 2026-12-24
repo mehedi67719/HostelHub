@@ -30,22 +30,51 @@ const approveApplicationIntoDB = async (
   id: string,
   managerId: string
 ) => {
-  const result = await pool.query(
-    `UPDATE Bookings b
-     SET status = 'Approved',
-         updated_at = NOW()
-     FROM Seats s
-     JOIN Rooms r ON s."roomId" = r.id
-     JOIN Hostels h ON r."hostelId" = h.id
-     WHERE b."seatId" = s.id
-       AND b.id = $1
-       AND h."managerId" = $2
-       AND b.status = 'Pending'
-     RETURNING b.*`,
-    [id, managerId]
-  );
+  const client = await pool.connect();
 
-  return result.rows[0] || null;
+  try {
+    await client.query("BEGIN");
+
+    // 1. Booking approve
+    const result = await client.query(
+      `UPDATE Bookings b
+       SET status = 'Approved',
+           updated_at = NOW()
+       FROM Seats s
+       JOIN Rooms r ON s."roomId" = r.id
+       JOIN Hostels h ON r."hostelId" = h.id
+       WHERE b."seatId" = s.id
+         AND b.id = $1
+         AND h."managerId" = $2
+         AND b.status IN ('Pending', 'Paid')
+         AND s.status = 'Available'
+       RETURNING b.*`,
+      [id, managerId]
+    );
+
+    if (result.rows.length === 0) {
+      throw new Error("Booking not found or seat is unavailable");
+    }
+
+    const booking = result.rows[0];
+
+    // 2. Seat status Booked
+    await client.query(
+      `UPDATE Seats
+       SET status = 'Booked'
+       WHERE id = $1`,
+      [booking.seatId]
+    );
+
+    await client.query("COMMIT");
+
+    return booking;
+  } catch (error) {
+    await client.query("ROLLBACK");
+    throw error;
+  } finally {
+    client.release();
+  }
 };
 
 
@@ -73,8 +102,32 @@ const rejectApplicationIntoDB = async (
 };
 
 
+const completeApplicationIntoDB = async (
+  id: string,
+  managerId: string
+) => {
+  const result = await pool.query(
+    `UPDATE Bookings b
+     SET status = 'Completed',
+         updated_at = NOW()
+     FROM Seats s
+     JOIN Rooms r ON s."roomId" = r.id
+     JOIN Hostels h ON r."hostelId" = h.id
+     WHERE b."seatId" = s.id
+       AND b.id = $1
+       AND h."managerId" = $2
+       AND b.status = 'Approved'
+     RETURNING b.*`,
+    [id, managerId]
+  );
+
+  return result.rows[0] || null;
+};
+
+
 export const applicationService = {
   getApplicationsFromDB,
   approveApplicationIntoDB,
   rejectApplicationIntoDB,
+  completeApplicationIntoDB,
 };

@@ -1,6 +1,18 @@
 import { Request, Response } from "express";
+import { z } from "zod";
 import { seatService } from "./seat.service";
 
+const createSeatSchema = z.object({
+  roomId: z.union([z.string().min(1), z.number().int().positive()]).transform(String),
+  seatNumber: z.string().trim().min(1, "Seat number is required.").max(20),
+  price: z.coerce.number().min(0, "Price cannot be negative."),
+});
+
+const updateSeatSchema = z.object({
+  seatNumber: z.string().trim().min(1).max(20).optional(),
+  price: z.coerce.number().min(0).optional(),
+  status: z.enum(["Available", "Booked", "Maintenance"]).optional(),
+});
 
 const postSeat = async (req: Request, res: Response) => {
   try {
@@ -20,7 +32,15 @@ const postSeat = async (req: Request, res: Response) => {
       });
     }
 
-    const result = await seatService.postSeatIntoDB(req.body, user.id);
+    const parsed = createSeatSchema.safeParse(req.body);
+    if (!parsed.success) {
+      return res.status(400).json({
+        success: false,
+        message: parsed.error.issues[0]?.message || "Invalid seat data!",
+      });
+    }
+
+    const result = await seatService.postSeatIntoDB(parsed.data, user.id);
 
     if (!result) {
       return res.status(404).json({
@@ -86,10 +106,18 @@ const updateSeat = async (req: Request, res: Response) => {
       });
     }
 
+    const parsed = updateSeatSchema.safeParse(req.body);
+    if (!parsed.success) {
+      return res.status(400).json({
+        success: false,
+        message: parsed.error.issues[0]?.message || "Invalid seat data!",
+      });
+    }
+
     const result = await seatService.updateSeatIntoDB(
       seatId,
       user.id,
-      req.body
+      parsed.data
     );
 
     if (!result) {

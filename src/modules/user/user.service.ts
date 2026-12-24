@@ -5,7 +5,7 @@ const createUserintoDB=async(payload:any)=>{
 
     // console.log(payload)
 
-    const {name,email,password,role}=payload;
+    const {name,email,password}=payload;
 
     const hashpassword=await bcrypt.hash(password, 10)
 
@@ -14,8 +14,8 @@ const createUserintoDB=async(payload:any)=>{
 
 const result=await pool.query(`
     INSERT INTO Users(name,email,password,role) VALUES
-    ($1,$2,$3,$4) RETURNING *
-    `,[name,email,hashpassword,role])
+    ($1,$2,$3,'Student') RETURNING *
+    `,[name.trim(),email.toLowerCase().trim(),hashpassword])
 
 
     delete result.rows[0].password

@@ -5,9 +5,9 @@ import auth from "../../middleware/auth";
 const router=Router()
 
 
-router.post("/",auth,hostelController.postHostel)
-router.patch("/:id",auth,hostelController.updateHostel)
-router.delete("/:id",auth,hostelController.deleteHostel)
+router.post("/",auth("manager"),hostelController.postHostel)
+router.patch("/:id",auth("manager"),hostelController.updateHostel)
+router.delete("/:id",auth("manager"),hostelController.deleteHostel)
 router.get("/",hostelController.getAllHostel)
 router.get("/:id",hostelController.getSingleHostel)
 

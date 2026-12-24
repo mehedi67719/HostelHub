@@ -27,6 +27,19 @@ const postBookingIntoDB = async (
       throw new Error("Seat is not available!");
     }
 
+    const activeBooking = await client.query(
+      `SELECT id
+       FROM Bookings
+       WHERE "seatId" = $1
+         AND status IN ('Pending', 'Paid', 'Approved')
+       LIMIT 1`,
+      [seatId]
+    );
+
+    if (activeBooking.rowCount && activeBooking.rowCount > 0) {
+      throw new Error("This seat already has an active booking!");
+    }
+
     
     const result = await client.query(
       `INSERT INTO Bookings ("studentId", "seatId")
@@ -56,11 +69,21 @@ const getMyBookingsFromDB = async (studentId: string) => {
        s.price,
        r."roomNumber",
        h.name AS hostel_name,
-       h.location
+       h.location,
+       lp.status AS payment_status,
+       lp.amount AS payment_amount,
+       lp.stripe_session_id
      FROM Bookings b
      JOIN Seats s ON b."seatId" = s.id
      JOIN Rooms r ON s."roomId" = r.id
      JOIN Hostels h ON r."hostelId" = h.id
+     LEFT JOIN LATERAL (
+       SELECT status, amount, stripe_session_id
+       FROM Payments p
+       WHERE p."bookingId" = b.id
+       ORDER BY p.id DESC
+       LIMIT 1
+     ) lp ON TRUE
      WHERE b."studentId" = $1
      ORDER BY b.id DESC`,
     [studentId]
