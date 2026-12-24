@@ -1322,3 +1322,11 @@ Method:GET | URL: /api/v1/auth/me | Time:1798113431800
 Method:GET | URL: /api/v1/auth/me | Time:1798113431877
 
 Method:GET | URL: /api/v1/manager/application | Time:1798113431982
+
+Method:GET | URL: /api/v1/hostel | Time:1798113628590
+
+Method:GET | URL: /api/v1/room | Time:1798113628595
+
+Method:GET | URL: /api/v1/seats | Time:1798113628596
+
+Method:GET | URL: /api/v1/booking/my | Time:1798113628597
